@@ -28,11 +28,15 @@ class MongoConnection:
             self.user = os.environ["MONGODB_USERNAME"]
             self.password = os.environ["MONGODB_PASSWORD"]
             self.db_name = os.environ["DATABASE_NAME"]
+            # during CI runs, per-process schemas are used, but the auth source is still the
+            # main database, so we need to set the auth source to the main database
+            # this does not affect normal deployed instance ingest, as the auth source is the same as the database name
+            auth_source = os.environ["DATABASE_NAME"].split("-")[0]
             client = MongoClient(
                 self.host,
                 username=self.user,
                 password=self.password,
-                authSource=self.db_name,
+                authSource=auth_source,
                 authMechanism="SCRAM-SHA-1",
                 serverSelectionTimeoutMS=60_000,
             )
